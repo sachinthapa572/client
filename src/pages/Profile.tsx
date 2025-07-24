@@ -1,16 +1,16 @@
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Calendar, Edit, Mail, Phone, Save, Shield } from 'lucide-react';
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Calendar, Edit, Mail, Phone, Save, Shield } from "lucide-react";
 
-import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import toast from 'react-hot-toast';
-import { z } from 'zod';
-import { useAuth } from '../contexts/AuthContext';
-import { authService } from '../utils/api';
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import toast from "react-hot-toast";
+import { z } from "zod";
+import { useAuth } from "../contexts/AuthContext";
+import { authService } from "../utils/api";
 
 const profileSchema = z.object({
-  firstName: z.string().min(1, 'First name is required'),
-  lastName: z.string().min(1, 'Last name is required'),
+  firstName: z.string().min(1, "First name is required"),
+  lastName: z.string().min(1, "Last name is required"),
   phone: z.string().optional(),
   emergencyContactName: z.string().optional(),
   emergencyContactPhone: z.string().optional(),
@@ -60,12 +60,12 @@ export default function Profile() {
       reset({
         firstName: response.data.first_name,
         lastName: response.data.last_name,
-        phone: response.data.phone || '',
-        emergencyContactName: response.data.emergency_contact_name || '',
-        emergencyContactPhone: response.data.emergency_contact_phone || '',
+        phone: response.data.phone || "",
+        emergencyContactName: response.data.emergency_contact_name || "",
+        emergencyContactPhone: response.data.emergency_contact_phone || "",
       });
     } catch (error) {
-      console.error('Failed to load profile:', error);
+      console.error("Failed to load profile:", error);
     } finally {
       setLoading(false);
     }
@@ -74,11 +74,11 @@ export default function Profile() {
   const onSubmit = async (data: ProfileForm) => {
     try {
       await updateProfile(data);
-      toast.success('Profile updated successfully!');
+      toast.success("Profile updated successfully!");
       setEditing(false);
       loadProfile();
     } catch (error) {
-      console.error('Failed to update profile:', error);
+      console.error("Failed to update profile:", error);
     }
   };
 
@@ -109,22 +109,26 @@ export default function Profile() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Profile</h1>
-          <p className="text-gray-600 mt-2">Manage your account information and preferences</p>
+          <p className="text-gray-600 mt-2">
+            Manage your account information and preferences
+          </p>
         </div>
         <button
           onClick={() => setEditing(!editing)}
           className="mt-4 sm:mt-0 inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
         >
           <Edit className="h-5 w-5 mr-2" />
-          {editing ? 'Cancel' : 'Edit Profile'}
+          {editing ? "Cancel" : "Edit Profile"}
         </button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Profile Information */}
         <div className="lg:col-span-2">
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-            <h2 className="text-xl font-semibold text-gray-900 mb-6">Personal Information</h2>
+          <div className="rounded-xl shadow-sm p-6">
+            <h2 className="text-xl font-semibold text-gray-900 mb-6">
+              Personal Information
+            </h2>
 
             {editing ? (
               <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -134,14 +138,16 @@ export default function Profile() {
                       First Name
                     </label>
                     <input
-                      {...register('firstName')}
+                      {...register("firstName")}
                       type="text"
                       className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                        errors.firstName ? 'border-red-300' : 'border-gray-300'
+                        errors.firstName ? "border-red-300" : "border-gray-300"
                       }`}
                     />
                     {errors.firstName && (
-                      <p className="mt-1 text-sm text-red-600">{errors.firstName.message}</p>
+                      <p className="mt-1 text-sm text-red-600">
+                        {errors.firstName.message}
+                      </p>
                     )}
                   </div>
 
@@ -150,14 +156,16 @@ export default function Profile() {
                       Last Name
                     </label>
                     <input
-                      {...register('lastName')}
+                      {...register("lastName")}
                       type="text"
                       className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                        errors.lastName ? 'border-red-300' : 'border-gray-300'
+                        errors.lastName ? "border-red-300" : "border-gray-300"
                       }`}
                     />
                     {errors.lastName && (
-                      <p className="mt-1 text-sm text-red-600">{errors.lastName.message}</p>
+                      <p className="mt-1 text-sm text-red-600">
+                        {errors.lastName.message}
+                      </p>
                     )}
                   </div>
                 </div>
@@ -167,7 +175,7 @@ export default function Profile() {
                     Phone Number
                   </label>
                   <input
-                    {...register('phone')}
+                    {...register("phone")}
                     type="tel"
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                     placeholder="+1 (555) 123-4567"
@@ -180,7 +188,7 @@ export default function Profile() {
                       Emergency Contact Name
                     </label>
                     <input
-                      {...register('emergencyContactName')}
+                      {...register("emergencyContactName")}
                       type="text"
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                       placeholder="Contact name"
@@ -192,7 +200,7 @@ export default function Profile() {
                       Emergency Contact Phone
                     </label>
                     <input
-                      {...register('emergencyContactPhone')}
+                      {...register("emergencyContactPhone")}
                       type="tel"
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                       placeholder="+1 (555) 123-4567"
@@ -221,17 +229,25 @@ export default function Profile() {
               <div className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-sm font-medium text-gray-500 mb-1">First Name</label>
-                    <p className="text-lg text-gray-900">{profile.first_name}</p>
+                    <label className="block text-sm font-medium text-gray-500 mb-1">
+                      First Name
+                    </label>
+                    <p className="text-lg text-gray-900">
+                      {profile.first_name}
+                    </p>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-500 mb-1">Last Name</label>
+                    <label className="block text-sm font-medium text-gray-500 mb-1">
+                      Last Name
+                    </label>
                     <p className="text-lg text-gray-900">{profile.last_name}</p>
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-500 mb-1">Email Address</label>
+                  <label className="block text-sm font-medium text-gray-500 mb-1">
+                    Email Address
+                  </label>
                   <div className="flex items-center">
                     <Mail className="h-5 w-5 text-gray-400 mr-2" />
                     <p className="text-lg text-gray-900">{profile.email}</p>
@@ -240,7 +256,9 @@ export default function Profile() {
 
                 {profile.phone && (
                   <div>
-                    <label className="block text-sm font-medium text-gray-500 mb-1">Phone Number</label>
+                    <label className="block text-sm font-medium text-gray-500 mb-1">
+                      Phone Number
+                    </label>
                     <div className="flex items-center">
                       <Phone className="h-5 w-5 text-gray-400 mr-2" />
                       <p className="text-lg text-gray-900">{profile.phone}</p>
@@ -250,7 +268,9 @@ export default function Profile() {
 
                 {profile.date_of_birth && (
                   <div>
-                    <label className="block text-sm font-medium text-gray-500 mb-1">Date of Birth</label>
+                    <label className="block text-sm font-medium text-gray-500 mb-1">
+                      Date of Birth
+                    </label>
                     <div className="flex items-center">
                       <Calendar className="h-5 w-5 text-gray-400 mr-2" />
                       <p className="text-lg text-gray-900">
@@ -260,20 +280,31 @@ export default function Profile() {
                   </div>
                 )}
 
-                {(profile.emergency_contact_name || profile.emergency_contact_phone) && (
+                {(profile.emergency_contact_name ||
+                  profile.emergency_contact_phone) && (
                   <div className="border-t border-gray-200 pt-6">
-                    <h3 className="text-lg font-medium text-gray-900 mb-4">Emergency Contact</h3>
+                    <h3 className="text-lg font-medium text-gray-900 mb-4">
+                      Emergency Contact
+                    </h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       {profile.emergency_contact_name && (
                         <div>
-                          <label className="block text-sm font-medium text-gray-500 mb-1">Name</label>
-                          <p className="text-lg text-gray-900">{profile.emergency_contact_name}</p>
+                          <label className="block text-sm font-medium text-gray-500 mb-1">
+                            Name
+                          </label>
+                          <p className="text-lg text-gray-900">
+                            {profile.emergency_contact_name}
+                          </p>
                         </div>
                       )}
                       {profile.emergency_contact_phone && (
                         <div>
-                          <label className="block text-sm font-medium text-gray-500 mb-1">Phone</label>
-                          <p className="text-lg text-gray-900">{profile.emergency_contact_phone}</p>
+                          <label className="block text-sm font-medium text-gray-500 mb-1">
+                            Phone
+                          </label>
+                          <p className="text-lg text-gray-900">
+                            {profile.emergency_contact_phone}
+                          </p>
                         </div>
                       )}
                     </div>
@@ -288,16 +319,22 @@ export default function Profile() {
         <div className="space-y-6">
           {/* Account Info */}
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">Account Summary</h2>
+            <h2 className="text-xl font-semibold text-gray-900 mb-4">
+              Account Summary
+            </h2>
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-gray-600">Account Type</span>
-                <span className={`px-2 py-1 text-xs font-medium rounded-full ${
-                  profile.role === 'provider'
-                    ? 'bg-blue-100 text-blue-800'
-                    : 'bg-green-100 text-green-800'
-                }`}>
-                  {profile.role === 'provider' ? 'Healthcare Provider' : 'Patient'}
+                <span
+                  className={`px-2 py-1 text-xs font-medium rounded-full ${
+                    profile.role === "provider"
+                      ? "bg-blue-100 text-blue-800"
+                      : "bg-green-100 text-green-800"
+                  }`}
+                >
+                  {profile.role === "provider"
+                    ? "Healthcare Provider"
+                    : "Patient"}
                 </span>
               </div>
 
@@ -317,7 +354,9 @@ export default function Profile() {
 
               {profile.medical_record_number && (
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-600">Medical Record #</span>
+                  <span className="text-sm text-gray-600">
+                    Medical Record #
+                  </span>
                   <span className="text-sm text-gray-900 font-mono">
                     {profile.medical_record_number}
                   </span>
@@ -328,29 +367,46 @@ export default function Profile() {
 
           {/* Security */}
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">Security</h2>
+            <h2 className="text-xl font-semibold text-gray-900 mb-4">
+              Security
+            </h2>
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center">
                   <Shield className="h-5 w-5 text-gray-400 mr-2" />
-                  <span className="text-sm text-gray-600">Two-Factor Authentication</span>
+                  <span className="text-sm text-gray-600">
+                    Two-Factor Authentication
+                  </span>
                 </div>
-                <span className={`px-2 py-1 text-xs font-medium rounded-full ${
-                  profile.two_factor_enabled
-                    ? 'bg-green-100 text-green-800'
-                    : 'bg-red-100 text-red-800'
-                }`}>
-                  {profile.two_factor_enabled ? 'Enabled' : 'Disabled'}
+                <span
+                  className={`px-2 py-1 text-xs font-medium rounded-full ${
+                    profile.two_factor_enabled
+                      ? "bg-green-100 text-green-800"
+                      : "bg-red-100 text-red-800"
+                  }`}
+                >
+                  {profile.two_factor_enabled ? "Enabled" : "Disabled"}
                 </span>
               </div>
 
-              <button className="w-full text-left px-4 py-2 text-sm text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+              <button
+                className="w-full text-left px-4 py-2 text-sm text-blue-400 bg-gray-100 rounded-lg opacity-60"
+                disabled
+              >
                 Change Password
               </button>
 
-              <button className="w-full text-left px-4 py-2 text-sm text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
-                {profile.two_factor_enabled ? 'Disable' : 'Enable'} Two-Factor Auth
+              <button
+                className="w-full text-left px-4 py-2 text-sm text-blue-400 bg-gray-100 rounded-lg opacity-60"
+                disabled
+              >
+                {profile.two_factor_enabled ? "Disable" : "Enable"} Two-Factor
+                Auth
               </button>
+
+              <div className="text-xs text-gray-600 mt-2">
+                This feature is not available yet.
+              </div>
             </div>
           </div>
 
@@ -358,11 +414,14 @@ export default function Profile() {
           <div className="bg-blue-50 rounded-xl border border-blue-200 p-6">
             <div className="flex items-center mb-3">
               <Shield className="h-6 w-6 text-blue-600 mr-2" />
-              <h3 className="text-lg font-semibold text-blue-900">HIPAA Compliant</h3>
+              <h3 className="text-lg font-semibold text-blue-900">
+                HIPAA Compliant
+              </h3>
             </div>
             <p className="text-sm text-blue-700">
-              Your personal health information is protected under HIPAA regulations.
-              All data is encrypted and access is strictly controlled.
+              Your personal health information is protected under HIPAA
+              regulations. All data is encrypted and access is strictly
+              controlled.
             </p>
           </div>
         </div>

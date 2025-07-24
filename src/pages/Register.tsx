@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { AxiosError } from "axios";
 import {
   Calendar,
   Eye,
@@ -9,27 +10,42 @@ import {
   Phone,
   User,
 } from "lucide-react";
-import { useForm } from "react-hook-form";
 import { useState } from "react";
+import type { UseFormSetError } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
 import { z } from "zod";
 import { useAuth } from "../contexts/AuthContext";
 
+function setBackendErrors(
+  setError: UseFormSetError<RegisterForm>,
+  errors: { field: string; message: string }[] | string
+) {
+  if (typeof errors === "string") {
+    toast.error(errors);
+  } else {
+    errors.forEach(({ field, message }) => {
+      setError(field as keyof RegisterForm, {
+        type: "server",
+        message,
+      });
+    });
+  }
+}
+
 const registerSchema = z
   .object({
-    email: z.string().email("Please enter a valid email address"),
-    password: z
-      .string()
-      .min(8, "Password must be at least 8 characters")
-      .regex(
-        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/,
-        "Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character"
-      ),
+    email: z.string().email("Please enter a valid emai206018l address"),
+    password: z.string().min(8, "Password must be at least 8 characters"),
+    //   .regex(
+    //     /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/,
+    //     "Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character"
+    //   ),
     confirmPassword: z.string(),
     firstName: z.string().min(1, "First name is required"),
     lastName: z.string().min(1, "Last name is required"),
-    role: z.enum(["patient", "provider"]),
+    role: z.enum(["PATIENT", "PROVIDER"]),
     dateOfBirth: z.string().optional(),
     phone: z.string().optional(),
   })
@@ -51,10 +67,11 @@ export default function Register() {
     handleSubmit,
     formState: { errors },
     watch,
+    setError,
   } = useForm<RegisterForm>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
-      role: "patient",
+      role: "PATIENT",
     },
   });
 
@@ -73,10 +90,28 @@ export default function Register() {
         phone: data.phone,
       });
       toast.success("Account created successfully!");
-    } catch (error: any) {
-      const message =
-        error.response?.data?.error || "Registration failed. Please try again.";
-      toast.error(message);
+    } catch (error:
+      | AxiosError<{
+          errors: { field: string; message: string }[] | string;
+          message: string;
+          success: boolean;
+        }>
+      | any) {
+      console.log(error);
+
+      if (
+        error instanceof AxiosError &&
+        (error.response?.status === 400 || error.response?.status === 409) &&
+        error.response.data.message === "Validation failed" &&
+        error.response.data.errors
+      ) {
+        setBackendErrors(setError, error.response.data.errors);
+      } else {
+        const message =
+          error.response?.data?.error ||
+          "Registration failed. Please try again.";
+        toast.error(message);
+      }
     } finally {
       setIsLoading(false);
     }
@@ -113,12 +148,12 @@ export default function Register() {
                   <input
                     {...register("role")}
                     type="radio"
-                    value="patient"
+                    value="pATIENT"
                     className="sr-only"
                   />
                   <div
                     className={`p-4 border-2 rounded-lg cursor-pointer transition-colors ${
-                      selectedRole === "patient"
+                      selectedRole === "PATIENT"
                         ? "border-blue-500 bg-blue-50"
                         : "border-gray-200 hover:border-gray-300"
                     }`}
@@ -136,12 +171,12 @@ export default function Register() {
                   <input
                     {...register("role")}
                     type="radio"
-                    value="provider"
+                    value="PROVIDER"
                     className="sr-only"
                   />
                   <div
                     className={`p-4 border-2 rounded-lg cursor-pointer transition-colors ${
-                      selectedRole === "provider"
+                      selectedRole === "PROVIDER"
                         ? "border-blue-500 bg-blue-50"
                         : "border-gray-200 hover:border-gray-300"
                     }`}
@@ -156,6 +191,11 @@ export default function Register() {
                   </div>
                 </label>
               </div>
+              {errors.role && (
+                <p className="mt-1 text-sm text-red-600">
+                  {errors.role.message}
+                </p>
+              )}
             </div>
 
             {/* Name Fields */}
@@ -174,6 +214,7 @@ export default function Register() {
                     errors.firstName ? "border-red-300" : "border-gray-300"
                   }`}
                   placeholder="John"
+                  value="sachin"
                 />
                 {errors.firstName && (
                   <p className="mt-1 text-sm text-red-600">
@@ -195,6 +236,7 @@ export default function Register() {
                     errors.lastName ? "border-red-300" : "border-gray-300"
                   }`}
                   placeholder="Doe"
+                  value="Thapa"
                 />
                 {errors.lastName && (
                   <p className="mt-1 text-sm text-red-600">
@@ -223,6 +265,7 @@ export default function Register() {
                     errors.email ? "border-red-300" : "border-gray-300"
                   }`}
                   placeholder="john@example.com"
+                  value="thapasachin572@gmail.com"
                 />
               </div>
               {errors.email && (
@@ -252,6 +295,7 @@ export default function Register() {
                       errors.password ? "border-red-300" : "border-gray-300"
                     }`}
                     placeholder="Create password"
+                    value="adminadmin"
                   />
                   <button
                     type="button"
@@ -291,6 +335,7 @@ export default function Register() {
                         : "border-gray-300"
                     }`}
                     placeholder="Confirm password"
+                    value="adminadmin"
                   />
                   <button
                     type="button"
@@ -328,9 +373,17 @@ export default function Register() {
                   <input
                     {...register("dateOfBirth")}
                     type="date"
-                    className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                    className={`block w-full pl-10 pr-3 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors ${
+                      errors.dateOfBirth ? "border-red-300" : "border-gray-300"
+                    }`}
+                    value="1990-01-01"
                   />
                 </div>
+                {errors.dateOfBirth && (
+                  <p className="mt-1 text-sm text-red-600">
+                    {errors.dateOfBirth.message}
+                  </p>
+                )}
               </div>
               <div>
                 <label
@@ -346,10 +399,17 @@ export default function Register() {
                   <input
                     {...register("phone")}
                     type="tel"
-                    className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                    className={`block w-full pl-10 pr-3 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors ${
+                      errors.phone ? "border-red-300" : "border-gray-300"
+                    }`}
                     placeholder="+1 (555) 123-4567"
                   />
                 </div>
+                {errors.phone && (
+                  <p className="mt-1 text-sm text-red-600">
+                    {errors.phone.message}
+                  </p>
+                )}
               </div>
             </div>
 
