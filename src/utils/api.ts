@@ -1,9 +1,6 @@
 import axios from "axios";
-import toast from "react-hot-toast";
 
-const API_BASE_URL =
-//   import.meta.env.VITE_API_URL || "http://localhost:3001/api";
-  process.env.VITE_API_URL || "http://localhost:3001/api";
+const API_BASE_URL = process.env.VITE_API_URL;
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
@@ -34,9 +31,9 @@ api.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    const message =
-      error.response?.data?.error || "An unexpected error occurred";
-    toast.error(message);
+    // const message =
+    //   error.response?.data?.error || "An unexpected error occurred";
+    // toast.error(message);
 
     return Promise.reject(error);
   }
@@ -63,6 +60,8 @@ export const readingsService = {
     api.get("/readings/stats", { params: { period } }),
 
   getTrends: (params?: any) => api.get("/readings/trends", { params }),
+
+  delete: (readingId: string) => api.delete(`/readings/${readingId}`),
 };
 
 export const alertsService = {
