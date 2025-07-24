@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { format } from "date-fns";
+import { format, formatDistanceToNow } from "date-fns";
 import { Activity, Plus, Info, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -162,6 +162,8 @@ export default function Readings() {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [readingToDelete, setReadingToDelete] = useState<Reading | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [showDetailModal, setShowDetailModal] = useState(false);
+  const [selectedReading, setSelectedReading] = useState<Reading | null>(null);
   const [filters, setFilters] = useState({
     startDate: "",
     endDate: "",
@@ -278,6 +280,16 @@ export default function Readings() {
     if (isDeleting) return;
     setShowDeleteModal(false);
     setReadingToDelete(null);
+  };
+
+  const handleReadingClick = (reading: Reading) => {
+    setSelectedReading(reading);
+    setShowDetailModal(true);
+  };
+
+  const handleDetailModalClose = () => {
+    setShowDetailModal(false);
+    setSelectedReading(null);
   };
 
   return (
@@ -596,19 +608,10 @@ export default function Readings() {
               <thead className="bg-gray-50">
                 <tr>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Date & Time
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Glucose Level
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Context
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Additional Info
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Notes
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Actions
@@ -617,21 +620,31 @@ export default function Readings() {
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
                 {readings.map((reading) => (
-                  <tr key={reading.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {format(
-                        new Date(reading.timestamp),
-                        "MMM dd, yyyy HH:mm"
-                      )}
-                    </td>
+                  <tr
+                    key={reading.id}
+                    className="hover:bg-gray-50 cursor-pointer"
+                    onClick={() => handleReadingClick(reading)}
+                  >
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <span
-                        className={`text-lg font-semibold ${getGlucoseColor(
-                          reading.glucose_level
-                        )}`}
-                      >
-                        {reading.glucose_level} mg/dL
-                      </span>
+                      <div className="flex flex-col">
+                        <span
+                          className={`text-lg font-semibold ${getGlucoseColor(
+                            reading.glucose_level
+                          )}`}
+                        >
+                          {reading.glucose_level} mg/dL
+                        </span>
+                        <span className="text-sm text-gray-500">
+                          {/* {format(
+                            new Date(reading.timestamp),
+                            "MMM dd, yyyy HH:mm"
+                          )} */}
+
+                          {formatDistanceToNow(new Date(reading.timestamp), {
+                            addSuffix: true,
+                          })}
+                        </span>
+                      </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span
@@ -646,31 +659,12 @@ export default function Readings() {
                         }
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-sm text-gray-500">
-                      <div className="space-y-1">
-                        {reading.medication_taken && (
-                          <div className="flex items-center text-green-600">
-                            <span className="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
-                            Medication taken
-                          </div>
-                        )}
-                        {reading.carbs_consumed > 0 && (
-                          <div>Carbs: {reading.carbs_consumed}g</div>
-                        )}
-                        {reading.exercise_duration > 0 && (
-                          <div>Exercise: {reading.exercise_duration}min</div>
-                        )}
-                        {reading.stress_level && (
-                          <div>Stress: {reading.stress_level}/10</div>
-                        )}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 text-sm text-gray-500 max-w-xs truncate">
-                      {reading.notes || "-"}
-                    </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       <button
-                        onClick={() => handleDeleteClick(reading)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeleteClick(reading);
+                        }}
                         className="text-red-600 hover:text-red-800 transition-colors p-1 rounded hover:bg-red-50"
                         title="Delete reading"
                       >
@@ -684,6 +678,188 @@ export default function Readings() {
           </div>
         )}
       </div>
+
+      {/* Reading Detail Modal */}
+      {showDetailModal && selectedReading && (
+        <div
+          className="fixed inset-0 backdrop-blur-sm flex items-center justify-center p-4 z-50"
+          onClick={handleDetailModalClose}
+        >
+          <div
+            className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-screen overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="p-6">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-2xl font-bold text-gray-900">
+                  Reading Details
+                </h2>
+                <button
+                  onClick={handleDetailModalClose}
+                  className="text-gray-400 hover:text-gray-600 transition-colors"
+                >
+                  <svg
+                    className="h-6 w-6"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M6 18L18 6M6 6l12 12"
+                    />
+                  </svg>
+                </button>
+              </div>
+
+              <div className="space-y-6">
+                {/* Main Reading Info */}
+                <div className="bg-gray-50 rounded-lg p-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="text-center md:text-left">
+                      <h3 className="text-sm font-medium text-gray-600 mb-2">
+                        Glucose Level
+                      </h3>
+                      <p
+                        className={`text-3xl font-bold ${getGlucoseColor(
+                          selectedReading.glucose_level
+                        )}`}
+                      >
+                        {selectedReading.glucose_level} mg/dL
+                      </p>
+                    </div>
+                    <div className="text-center md:text-left">
+                      <h3 className="text-sm font-medium text-gray-600 mb-2">
+                        Context
+                      </h3>
+                      <span
+                        className={`inline-flex px-3 py-1 text-sm font-medium rounded-full ${getContextColor(
+                          selectedReading.context
+                        )}`}
+                      >
+                        {
+                          contextLabels[
+                            selectedReading.context as keyof typeof contextLabels
+                          ]
+                        }
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Date & Time */}
+                <div>
+                  <h3 className="text-sm font-medium text-gray-600 mb-2">
+                    Date & Time
+                  </h3>
+                  <p className="text-lg text-gray-900">
+                    {format(
+                      new Date(selectedReading.timestamp),
+                      "EEEE, MMMM dd, yyyy 'at' HH:mm"
+                    )}
+                  </p>
+                </div>
+
+                {/* Additional Information */}
+                <div>
+                  <h3 className="text-sm font-medium text-gray-600 mb-4">
+                    Additional Information
+                  </h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="bg-white border border-gray-200 rounded-lg p-4">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-gray-600">
+                          Medication Taken
+                        </span>
+                        <span
+                          className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                            selectedReading.medication_taken
+                              ? "bg-green-100 text-green-800"
+                              : "bg-gray-100 text-gray-800"
+                          }`}
+                        >
+                          {selectedReading.medication_taken ? "Yes" : "No"}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="bg-white border border-gray-200 rounded-lg p-4">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-gray-600">
+                          Carbs Consumed
+                        </span>
+                        <span className="text-sm font-medium text-gray-900">
+                          {selectedReading.carbs_consumed || 0}g
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="bg-white border border-gray-200 rounded-lg p-4">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-gray-600">
+                          Exercise Duration
+                        </span>
+                        <span className="text-sm font-medium text-gray-900">
+                          {selectedReading.exercise_duration || 0} min
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="bg-white border border-gray-200 rounded-lg p-4">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-gray-600">
+                          Stress Level
+                        </span>
+                        <span className="text-sm font-medium text-gray-900">
+                          {selectedReading.stress_level
+                            ? `${selectedReading.stress_level}/10`
+                            : "Not recorded"}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Notes */}
+                {selectedReading.notes && (
+                  <div>
+                    <h3 className="text-sm font-medium text-gray-600 mb-2">
+                      Notes
+                    </h3>
+                    <div className="bg-white border border-gray-200 rounded-lg p-4">
+                      <p className="text-gray-900 whitespace-pre-wrap">
+                        {selectedReading.notes}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Actions */}
+                <div className="flex justify-end space-x-4 pt-4 border-t border-gray-200">
+                  <button
+                    onClick={() => {
+                      handleDetailModalClose();
+                      handleDeleteClick(selectedReading);
+                    }}
+                    className="px-4 py-2 text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition-colors flex items-center"
+                  >
+                    <Trash2 className="h-4 w-4 mr-2" />
+                    Delete Reading
+                  </button>
+                  <button
+                    onClick={handleDetailModalClose}
+                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Delete Confirmation Modal */}
       {showDeleteModal && readingToDelete && (
@@ -726,21 +902,37 @@ export default function Readings() {
                       </p>
                     </div>
                     <div>
-                      <span className="font-medium text-gray-600">Glucose:</span>
-                      <p className={`font-semibold ${getGlucoseColor(readingToDelete.glucose_level)}`}>
+                      <span className="font-medium text-gray-600">
+                        Glucose:
+                      </span>
+                      <p
+                        className={`font-semibold ${getGlucoseColor(
+                          readingToDelete.glucose_level
+                        )}`}
+                      >
                         {readingToDelete.glucose_level} mg/dL
                       </p>
                     </div>
                     <div>
-                      <span className="font-medium text-gray-600">Context:</span>
+                      <span className="font-medium text-gray-600">
+                        Context:
+                      </span>
                       <p className="text-gray-900">
-                        {contextLabels[readingToDelete.context as keyof typeof contextLabels]}
+                        {
+                          contextLabels[
+                            readingToDelete.context as keyof typeof contextLabels
+                          ]
+                        }
                       </p>
                     </div>
                     {readingToDelete.notes && (
                       <div className="col-span-2">
-                        <span className="font-medium text-gray-600">Notes:</span>
-                        <p className="text-gray-900 truncate">{readingToDelete.notes}</p>
+                        <span className="font-medium text-gray-600">
+                          Notes:
+                        </span>
+                        <p className="text-gray-900 truncate">
+                          {readingToDelete.notes}
+                        </p>
                       </div>
                     )}
                   </div>

@@ -167,29 +167,22 @@ export default function Register() {
                     </div>
                   </div>
                 </label>
-                <label className="relative">
-                  <input
-                    {...register("role")}
-                    type="radio"
-                    value="PROVIDER"
-                    className="sr-only"
-                  />
-                  <div
-                    className={`p-4 border-2 rounded-lg cursor-pointer transition-colors ${
-                      selectedRole === "PROVIDER"
-                        ? "border-blue-500 bg-blue-50"
-                        : "border-gray-200 hover:border-gray-300"
-                    }`}
-                  >
+                <div className="relative">
+                  <div className="p-4 border-2 rounded-lg border-gray-200 bg-gray-50 opacity-60 cursor-not-allowed">
                     <div className="text-center">
-                      <Heart className="h-8 w-8 mx-auto mb-2 text-blue-600" />
-                      <div className="font-medium">Healthcare Provider</div>
-                      <div className="text-sm text-gray-500">
+                      <Heart className="h-8 w-8 mx-auto mb-2 text-gray-400" />
+                      <div className="font-medium text-gray-500">
+                        Healthcare Provider
+                      </div>
+                      <div className="text-sm text-gray-400">
                         Monitor patient data
+                      </div>
+                      <div className="text-xs text-blue-600 font-medium mt-1">
+                        Coming Soon
                       </div>
                     </div>
                   </div>
-                </label>
+                </div>
               </div>
               {errors.role && (
                 <p className="mt-1 text-sm text-red-600">
@@ -265,7 +258,7 @@ export default function Register() {
                     errors.email ? "border-red-300" : "border-gray-300"
                   }`}
                   placeholder="john@example.com"
-                  value="thapasachin572@gmail.com"
+                  value="sachin@gmail.com"
                 />
               </div>
               {errors.email && (

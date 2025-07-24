@@ -30,11 +30,6 @@ api.interceptors.response.use(
       window.location.href = "/login";
       return Promise.reject(error);
     }
-
-    // const message =
-    //   error.response?.data?.error || "An unexpected error occurred";
-    // toast.error(message);
-
     return Promise.reject(error);
   }
 );
@@ -74,6 +69,10 @@ export const alertsService = {
   acknowledge: (alertId: string) => api.patch(`/alerts/${alertId}/acknowledge`),
 
   toggleConfig: () => api.patch("/alerts/config/toggle"),
+
+  testEmail: () => api.post("/alerts/test-email"),
+
+  triggerWeeklyReport: () => api.post("/alerts/trigger-weekly-report"),
 };
 
 export const usersService = {
